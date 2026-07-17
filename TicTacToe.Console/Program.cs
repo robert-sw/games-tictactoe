@@ -8,11 +8,18 @@ var drawRule = new ThreeMoveDrawRule();
 while (true)
 {
     var game = new Game(new RandomStartingPlayerSelector());
+    string? errorMessage = null;
 
     while (true)
     {
-        Console.WriteLine(BoardRenderer.Render(game.Board));
+        DrawBoard(game.Board);
         Console.WriteLine($"Spelare {game.Turn} är på tur.");
+
+        if (errorMessage is not null)
+        {
+            Console.WriteLine(errorMessage);
+            errorMessage = null;
+        }
 
         IPlayer current = game.Turn == Player.X ? playerX : playerO;
         int square = current.ChooseMove(game.Board, game.Turn);
@@ -27,7 +34,7 @@ while (true)
 
         if (!result.IsAccepted)
         {
-            Console.WriteLine(result.RejectionReason);
+            errorMessage = result.RejectionReason;
             continue;
         }
 
@@ -35,14 +42,14 @@ while (true)
 
         if (outcome.IsWin)
         {
-            Console.WriteLine(BoardRenderer.Render(game.Board));
+            DrawBoard(game.Board);
             Console.WriteLine($"Spelare {outcome.Winner} vann!");
             break;
         }
 
         if (outcome.IsDraw)
         {
-            Console.WriteLine(BoardRenderer.Render(game.Board));
+            DrawBoard(game.Board);
             Console.WriteLine("Oavgjort!");
             break;
         }
@@ -92,4 +99,18 @@ PostGameAction ReadPostGameAction()
 
         Console.WriteLine("Ogiltigt val, skriv n eller a.");
     }
+}
+
+void DrawBoard(Board board)
+{
+    // Console.Clear kastar IOException vid omdirigerad utdata (t.ex. pipe:ad input) - hoppa clear då.
+    try
+    {
+        Console.Clear();
+    }
+    catch (IOException)
+    {
+    }
+
+    Console.WriteLine(BoardRenderer.Render(board));
 }
