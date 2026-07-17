@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TicTacToe.Console/TicTacToe.Console.csproj" />
+  <Project Path="TicTacToe.Domain/TicTacToe.Domain.csproj" />
+  <Project Path="TicTacToe.Specs/TicTacToe.Specs.csproj" />
+</Solution>

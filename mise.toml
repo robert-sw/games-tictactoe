@@ -1,0 +1,10 @@
+[tools]
+dotnet = "10.0.301"
+
+[tasks.format]
+description = "Formatera all kod enligt .editorconfig"
+run = "dotnet format"
+
+[tasks.lint]
+description = "Verifiera formatering utan att ändra (CI-läge)"
+run = "dotnet format --verify-no-changes"
