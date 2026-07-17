@@ -50,6 +50,7 @@ while (true)
     Console.WriteLine("Välj läge:");
     Console.WriteLine("  1 = Människa mot människa");
     Console.WriteLine("  2 = Människa mot bot");
+    Console.WriteLine("  3 = Bot mot bot");
 
     while (true)
     {
@@ -60,8 +61,10 @@ while (true)
                 return (new ConsoleHumanPlayer(), new ConsoleHumanPlayer());
             case "2":
                 return (new ConsoleHumanPlayer(), new HeuristicBot());
+            case "3":
+                return (new HeuristicBot(), new HeuristicBot());
             default:
-                Console.WriteLine("Ogiltigt val, skriv 1 eller 2.");
+                Console.WriteLine("Ogiltigt val, skriv 1, 2 eller 3.");
                 break;
         }
     }
