@@ -1,0 +1,83 @@
+# Tre i rad (Tic-Tac-Toe)
+
+![CI](https://github.com/robert-sw/games-tictactoe/actions/workflows/ci.yml/badge.svg)
+
+Konsolspel i C# / .NET 10, byggt spec-först med BDD (Reqnroll + Gherkin på svenska)
+och Clean Architecture.
+
+## Köra spelet
+
+```bash
+dotnet run --project TicTacToe.Console
+```
+
+Eller i Docker (interaktiv terminal krävs för att mata in drag):
+
+```bash
+docker build -t games-tictactoe .
+docker run -it --rm games-tictactoe
+```
+
+Välj läge i menyn: 1 = människa mot människa, 2 = människa mot bot, 3 = bot mot bot.
+Ange drag med en siffra 1-9 (rutorna numreras radvis uppifrån).
+
+## Köra testerna
+
+```bash
+dotnet test        # från repo-roten
+```
+
+41 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
+vinst, 3-dragsregeln, oavgjort, sessionsflöde) + xUnit för bot, rendering, inmatning
+och post-game-parsning.
+
+## Kodstil
+
+```bash
+mise run format    # formaterar enligt .editorconfig
+mise run lint      # verifierar formatering utan att ändra (samma som CI)
+```
+
+Stilen är kodifierad i `.editorconfig` och upprätthålls av `dotnet format`. CI kör
+`dotnet format --verify-no-changes` på varje pull request, så formatavvikelser stoppar bygget.
+
+## Projektstruktur (Clean Architecture)
+
+| Projekt | Ansvar |
+|---------|--------|
+| `TicTacToe.Domain` | Spelregler och tillstånd, noll utgående beroenden |
+| `TicTacToe.Console` | Konsol-UI (rendering, inmatning), tunn adapter ovanpå Domain |
+| `TicTacToe.Specs` | Reqnroll-scenarier + xUnit-tester |
+
+Domain känner inte till Console. En framtida webbfrontend kan läggas till som ett
+syskonprojekt till Console utan att röra en rad i spelreglerna.
+
+## Regeltolkning (3-dragsregeln)
+
+Enligt förtydligande av uppgiften (variant 1): när båda spelare satt sina tre markeringar är
+partiet slut. Har ingen tre i rad då blir det **oavgjort**. Normal vinstkoll gäller varje
+drag, en vinst räknas direkt när den uppstår, draggränsen avgör bara utfallet när ingen
+vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra övrig kod.
+
+## Designval
+
+- **Spec-först (BDD):** spelreglerna skrevs som röd Gherkin innan implementationen, synligt i git-historiken.
+- **Result-objekt** (`MoveResult`, `GameResult`) med privat konstruktor + namngivna factories gör ogiltiga tillstånd omöjliga att konstruera.
+- **Utbytbara policies bakom interface** (`IStartingPlayerSelector`, `IDrawRule`, `IPlayer`) håller domänen okunnig om detaljer den inte behöver.
+- **Validering vid gränsen:** `MoveParser` släpper bara igenom 1-9, så domänen aldrig ser en ruta utanför brädet via inmatningen.
+- **Bot** = enkel heuristik (vinn → blockera → center/hörn), inte minimax, tillräckligt för spelet och lätt att förklara.
+- **CI:** GitHub Actions formatkontrollerar, bygger och kör hela testsviten i Release på varje pull request mot `main`.
+
+## Tidslogg
+
+| Datum | Pass | Tid                     | Vad |
+|-------|------|-------------------------|-----|
+| 2026-07-17 | Domän + bot | ca 1h40 (20:33-22:13)   | Setup, röda specs, hela regelverket, vinstdetektion, 3-dragsregel, oavgjort, botheuristik |
+| 2026-07-18 | Konsol + leverans | ca 50 min (23:51-00:50) | Rendering, inmatning, spelloop, lägesval, sessionsflöde, rita-om-på-plats, CI, Docker |
+
+Totalt ca 3 timmar aktiv tid.
+
+## AI-användning
+
+Jag använde AI som bollplank för designdiskussion och avvägningar (arkitektur, testupplägg,
+kantfall) samt för autocomplete av tester och boilerplate.
