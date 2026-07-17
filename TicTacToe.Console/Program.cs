@@ -1,17 +1,39 @@
 using TicTacToe.ConsoleApp;
 using TicTacToe.Domain;
 
-var board = Board.Empty();
-Console.WriteLine(BoardRenderer.Render(board));
+var game = new Game(new RandomStartingPlayerSelector());
+var drawRule = new ThreeMoveDrawRule();
 
-int square = ReadMove();
-MoveResult result = board.TryPlace(square, Player.X);
-if (!result.IsAccepted)
+while (true)
 {
-    Console.WriteLine(result.RejectionReason);
-}
+    Console.WriteLine(BoardRenderer.Render(game.Board));
+    Console.WriteLine($"Spelare {game.Turn} är på tur.");
 
-Console.WriteLine(BoardRenderer.Render(board));
+    int square = ReadMove();
+    MoveResult result = game.TryPlace(square, game.Turn);
+
+    if (!result.IsAccepted)
+    {
+        Console.WriteLine(result.RejectionReason);
+        continue;
+    }
+
+    GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
+
+    if (outcome.IsWin)
+    {
+        Console.WriteLine(BoardRenderer.Render(game.Board));
+        Console.WriteLine($"Spelare {outcome.Winner} vann!");
+        break;
+    }
+
+    if (outcome.IsDraw)
+    {
+        Console.WriteLine(BoardRenderer.Render(game.Board));
+        Console.WriteLine("Oavgjort!");
+        break;
+    }
+}
 
 int ReadMove()
 {
