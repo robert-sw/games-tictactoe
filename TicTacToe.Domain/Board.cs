@@ -21,6 +21,8 @@ public sealed class Board
 
     public static Board Empty() => new();
 
+    public bool IsEmpty(int square) => _squares[square - 1] is null;
+
     public MoveResult TryPlace(int square, Player player)
     {
         if (square < 1 || square > SquareCount)
@@ -50,6 +52,25 @@ public sealed class Board
         return false;
     }
 
-    private bool LineCompletedBy(int[] line, Player player) =>
-        line.All(s => _squares[s - 1] == player);
+    public bool WouldWin(int square, Player player)
+    {
+        if (!IsEmpty(square))
+        {
+            return false;
+        }
+
+        foreach (var line in s_winningLines)
+        {
+            if (LineCompletedBy(line, player, pendingSquare: square))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // pendingSquare räknas som spelarens trots att rutan är tom (0 = ingen ruta)
+    private bool LineCompletedBy(int[] line, Player player, int pendingSquare = 0) =>
+        line.All(s => s == pendingSquare || _squares[s - 1] == player);
 }
