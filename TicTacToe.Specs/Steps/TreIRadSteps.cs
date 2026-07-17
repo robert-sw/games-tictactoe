@@ -43,6 +43,18 @@ public class TreIRadSteps
         AssertAccepted(_context.Board.TryPlace(ruta3, player));
     }
 
+    [Given("ett bräde där X och O tillsammans gjort sex drag utan att någon har tre i rad")]
+    public void GivetEttBradeDarXOchOTillsammansGjortSexDrag()
+    {
+        _context.Board = Board.Empty();
+        AssertAccepted(_context.Board.TryPlace(1, Player.X));
+        AssertAccepted(_context.Board.TryPlace(2, Player.O));
+        AssertAccepted(_context.Board.TryPlace(3, Player.X));
+        AssertAccepted(_context.Board.TryPlace(4, Player.O));
+        AssertAccepted(_context.Board.TryPlace(5, Player.X));
+        AssertAccepted(_context.Board.TryPlace(6, Player.O));
+    }
+
     [When("ett parti startar")]
     public void NarEttPartiStartar()
     {
@@ -78,6 +90,19 @@ public class TreIRadSteps
     {
         var player = Enum.Parse<Player>(spelare);
         Assert.True(_context.Board.HasWon(player));
+    }
+
+    [Then("är partiet oavgjort")]
+    public void SaArPartietOavgjort()
+    {
+        Assert.True(new ThreeMoveDrawRule().IsDraw(_context.Board));
+    }
+
+    [Then("resultatet är skilt från en vinst")]
+    public void SaResultatetArSkiltFranEnVinst()
+    {
+        Assert.False(_context.Board.HasWon(Player.X));
+        Assert.False(_context.Board.HasWon(Player.O));
     }
 
     [Then("avvisas draget med orsaken {string}")]

@@ -17,6 +17,7 @@ public sealed class Board
     ];
 
     private readonly Player?[] _squares = new Player?[SquareCount];
+    public int MovesPlayed => _squares.Count(s => s is not null);
 
     public static Board Empty() => new();
 
