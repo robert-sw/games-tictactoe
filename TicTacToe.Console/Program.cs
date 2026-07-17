@@ -4,12 +4,22 @@ using TicTacToe.Domain;
 var game = new Game(new RandomStartingPlayerSelector());
 var drawRule = new ThreeMoveDrawRule();
 
+var (playerX, playerO) = SelectMode();
+
 while (true)
 {
     Console.WriteLine(BoardRenderer.Render(game.Board));
     Console.WriteLine($"Spelare {game.Turn} är på tur.");
 
-    int square = ReadMove();
+    IPlayer current = game.Turn == Player.X ? playerX : playerO;
+    int square = current.ChooseMove(game.Board, game.Turn);
+
+    if (current is HeuristicBot)
+    {
+        Console.WriteLine($"Boten valde ruta {square}.");
+        Thread.Sleep(1500);
+    }
+
     MoveResult result = game.TryPlace(square, game.Turn);
 
     if (!result.IsAccepted)
@@ -35,17 +45,24 @@ while (true)
     }
 }
 
-int ReadMove()
+(IPlayer x, IPlayer o) SelectMode()
 {
+    Console.WriteLine("Välj läge:");
+    Console.WriteLine("  1 = Människa mot människa");
+    Console.WriteLine("  2 = Människa mot bot");
+
     while (true)
     {
-        Console.Write("Ditt drag (1-9): ");
-        int? parsed = MoveParser.Parse(Console.ReadLine());
-        if (parsed is not null)
+        Console.Write("Val: ");
+        switch (Console.ReadLine()?.Trim())
         {
-            return parsed.Value;
+            case "1":
+                return (new ConsoleHumanPlayer(), new ConsoleHumanPlayer());
+            case "2":
+                return (new ConsoleHumanPlayer(), new HeuristicBot());
+            default:
+                Console.WriteLine("Ogiltigt val, skriv 1 eller 2.");
+                break;
         }
-
-        Console.WriteLine("Ogiltig inmatning, skriv en siffra mellan 1 och 9.");
     }
 }
