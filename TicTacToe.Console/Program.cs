@@ -1,46 +1,55 @@
 using TicTacToe.ConsoleApp;
 using TicTacToe.Domain;
 
-var game = new Game(new RandomStartingPlayerSelector());
-var drawRule = new ThreeMoveDrawRule();
-
+// Läge och draw-regel väljs EN gång; "nytt spel" behåller läget och är tillståndslöst.
 var (playerX, playerO) = SelectMode();
+var drawRule = new ThreeMoveDrawRule();
 
 while (true)
 {
-    Console.WriteLine(BoardRenderer.Render(game.Board));
-    Console.WriteLine($"Spelare {game.Turn} är på tur.");
+    var game = new Game(new RandomStartingPlayerSelector());
 
-    IPlayer current = game.Turn == Player.X ? playerX : playerO;
-    int square = current.ChooseMove(game.Board, game.Turn);
-
-    if (current is HeuristicBot)
-    {
-        Console.WriteLine($"Boten valde ruta {square}.");
-        Thread.Sleep(1500);
-    }
-
-    MoveResult result = game.TryPlace(square, game.Turn);
-
-    if (!result.IsAccepted)
-    {
-        Console.WriteLine(result.RejectionReason);
-        continue;
-    }
-
-    GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
-
-    if (outcome.IsWin)
+    while (true)
     {
         Console.WriteLine(BoardRenderer.Render(game.Board));
-        Console.WriteLine($"Spelare {outcome.Winner} vann!");
-        break;
+        Console.WriteLine($"Spelare {game.Turn} är på tur.");
+
+        IPlayer current = game.Turn == Player.X ? playerX : playerO;
+        int square = current.ChooseMove(game.Board, game.Turn);
+
+        if (current is HeuristicBot)
+        {
+            Console.WriteLine($"Boten valde ruta {square}.");
+            Thread.Sleep(1500);
+        }
+
+        MoveResult result = game.TryPlace(square, game.Turn);
+
+        if (!result.IsAccepted)
+        {
+            Console.WriteLine(result.RejectionReason);
+            continue;
+        }
+
+        GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
+
+        if (outcome.IsWin)
+        {
+            Console.WriteLine(BoardRenderer.Render(game.Board));
+            Console.WriteLine($"Spelare {outcome.Winner} vann!");
+            break;
+        }
+
+        if (outcome.IsDraw)
+        {
+            Console.WriteLine(BoardRenderer.Render(game.Board));
+            Console.WriteLine("Oavgjort!");
+            break;
+        }
     }
 
-    if (outcome.IsDraw)
+    if (ReadPostGameAction() == PostGameAction.Quit)
     {
-        Console.WriteLine(BoardRenderer.Render(game.Board));
-        Console.WriteLine("Oavgjort!");
         break;
     }
 }
@@ -67,5 +76,20 @@ while (true)
                 Console.WriteLine("Ogiltigt val, skriv 1, 2 eller 3.");
                 break;
         }
+    }
+}
+
+PostGameAction ReadPostGameAction()
+{
+    while (true)
+    {
+        Console.Write("Nytt spel (n) eller avsluta (a)? ");
+        PostGameAction? action = PostGameParser.Parse(Console.ReadLine());
+        if (action is not null)
+        {
+            return action.Value;
+        }
+
+        Console.WriteLine("Ogiltigt val, skriv n eller a.");
     }
 }

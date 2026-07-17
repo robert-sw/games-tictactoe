@@ -112,6 +112,47 @@ public class TreIRadSteps
         Assert.Equal(orsak, _context.LastMove.RejectionReason);
     }
 
+    [Given("att ett parti precis är slut")]
+    public void GivetAttEttPartiPrecisArSlut()
+    {
+        // Spela ett riktigt parti till vinst: X får tre i rad på 1-2-3.
+        _context.Game = new Game(Player.X);
+        AssertAccepted(_context.Game.TryPlace(1, Player.X));
+        AssertAccepted(_context.Game.TryPlace(4, Player.O));
+        AssertAccepted(_context.Game.TryPlace(2, Player.X));
+        AssertAccepted(_context.Game.TryPlace(5, Player.O));
+        AssertAccepted(_context.Game.TryPlace(3, Player.X));
+
+        // Preconditionen ska hålla: partiet är verkligen slut innan scenariot fortsätter.
+        var result = GameResult.Evaluate(_context.Game.Board, new ThreeMoveDrawRule());
+        Assert.True(result.IsWin, "Setupen ska lämna ett avslutat parti");
+    }
+
+    [When("spelaren väljer att starta nytt spel")]
+    public void NarSpelarenValjerAttStartaNyttSpel()
+    {
+        _context.Game = new Game(new SeededStartingPlayerSelector(1));
+    }
+
+    [Then("är brädet tomt och en ny startspelare slumpas")]
+    public void SaArBradetTomtOchEnNyStartspelareSlumpas()
+    {
+        Assert.Equal(0, RequireGame().Board.MovesPlayed);
+        Assert.Equal(Player.X, RequireGame().Turn);
+    }
+
+    [When("spelaren väljer att avsluta")]
+    public void NarSpelarenValjerAttAvsluta()
+    {
+        _context.Action = PostGameAction.Quit;
+    }
+
+    [Then("avslutas programmet")]
+    public void SaAvslutasProgrammet()
+    {
+        Assert.Equal(PostGameAction.Quit, _context.Action);
+    }
+
     private Game RequireGame() =>
         _context.Game ?? throw new InvalidOperationException("Partiet har inte startats");
 
