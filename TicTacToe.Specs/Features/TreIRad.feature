@@ -66,6 +66,16 @@ Scenario: 3-dragsregeln
     Så är partiet oavgjort
     Och resultatet är skilt från en vinst
 
+Scenario: Ett genomspelat parti utan tre i rad blir oavgjort
+    Givet ett tomt bräde
+    När X lägger på ruta 1
+    Och O lägger på ruta 2
+    Och X lägger på ruta 3
+    Och O lägger på ruta 4
+    Och X lägger på ruta 5
+    Och O lägger på ruta 6
+    Så är partiet oavgjort
+
 # --- Sessionsflöde ---
 
 Scenario: Nytt spel

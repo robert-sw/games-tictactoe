@@ -67,10 +67,10 @@ public class TreIRadSteps
         _context.LastMove = _context.Board.TryPlace(ruta, Enum.Parse<Player>(spelare));
     }
 
-    [When("X lägger på ruta {int}")]
-    public void NarXLaggerPaRuta(int ruta)
+    [When("{word} lägger på ruta {int}")]
+    public void NarSpelarenLaggerPaRuta(string spelare, int ruta)
     {
-        _context.LastMove = RequireGame().TryPlace(ruta, Player.X);
+        _context.LastMove = RequireGame().TryPlace(ruta, Enum.Parse<Player>(spelare));
     }
 
     [Then("är startspelaren {word}")]
@@ -95,14 +95,13 @@ public class TreIRadSteps
     [Then("är partiet oavgjort")]
     public void SaArPartietOavgjort()
     {
-        Assert.True(new ThreeMoveDrawRule().IsDraw(_context.Board));
+        Assert.True(EvaluateResult().IsDraw);
     }
 
     [Then("resultatet är skilt från en vinst")]
     public void SaResultatetArSkiltFranEnVinst()
     {
-        Assert.False(_context.Board.HasWon(Player.X));
-        Assert.False(_context.Board.HasWon(Player.O));
+        Assert.False(EvaluateResult().IsWin);
     }
 
     [Then("avvisas draget med orsaken {string}")]
@@ -115,6 +114,9 @@ public class TreIRadSteps
 
     private Game RequireGame() =>
         _context.Game ?? throw new InvalidOperationException("Partiet har inte startats");
+
+    private GameResult EvaluateResult() =>
+        GameResult.Evaluate(_context.Game?.Board ?? _context.Board, new ThreeMoveDrawRule());
 
     private static void AssertAccepted(MoveResult result) =>
         Assert.True(result.IsAccepted, $"Uppläggningsdraget avvisades: {result.RejectionReason}");
