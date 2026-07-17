@@ -52,4 +52,19 @@ public class HeuristicBotTests
         // Assert
         Assert.Equal(6, move);
     }
+
+    [Fact]
+    public void ChooseMove_NarBotenInteKanVinnaEllerBlockera_ValjerBastaRuta()
+    {
+        // Arrange: O har tagit hörnet ruta 1; boten kan varken vinna eller blockera.
+        var board = Board.Empty();
+        board.TryPlace(1, Player.O);
+        var bot = new HeuristicBot();
+
+        // Act
+        int move = bot.ChooseMove(board, Player.X);
+
+        // Assert
+        Assert.Equal(5, move);
+    }
 }
