@@ -33,6 +33,16 @@ public class TreIRadSteps
         _context.Game = new Game(new SeededStartingPlayerSelector(seed));
     }
 
+    [Given("ett bräde där {word} har markeringar på rutorna {int}, {int} och {int}")]
+    public void GivetEttBradeDarSpelarenHarMarkeringarPaRutorna(string spelare, int ruta1, int ruta2, int ruta3)
+    {
+        var player = Enum.Parse<Player>(spelare);
+        _context.Board = Board.Empty();
+        AssertAccepted(_context.Board.TryPlace(ruta1, player));
+        AssertAccepted(_context.Board.TryPlace(ruta2, player));
+        AssertAccepted(_context.Board.TryPlace(ruta3, player));
+    }
+
     [When("ett parti startar")]
     public void NarEttPartiStartar()
     {
@@ -61,6 +71,13 @@ public class TreIRadSteps
     public void SaArDetOsTurAttLaggaNastaDrag()
     {
         Assert.Equal(Player.O, RequireGame().Turn);
+    }
+
+    [Then("har {word} vunnit")]
+    public void SaHarSpelarenVunnit(string spelare)
+    {
+        var player = Enum.Parse<Player>(spelare);
+        Assert.True(_context.Board.HasWon(player));
     }
 
     [Then("avvisas draget med orsaken {string}")]

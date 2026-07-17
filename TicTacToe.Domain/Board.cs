@@ -4,6 +4,18 @@ public sealed class Board
 {
     private const int SquareCount = 9;
 
+    private static readonly int[][] s_winningLines =
+    [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9],
+        [1, 4, 7],
+        [2, 5, 8],
+        [3, 6, 9],
+        [1, 5, 9],
+        [3, 5, 7]
+    ];
+
     private readonly Player?[] _squares = new Player?[SquareCount];
 
     public static Board Empty() => new();
@@ -23,4 +35,20 @@ public sealed class Board
         _squares[square - 1] = player;
         return MoveResult.Accepted();
     }
+
+    public bool HasWon(Player player)
+    {
+        foreach (var line in s_winningLines)
+        {
+            if (LineCompletedBy(line, player))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool LineCompletedBy(int[] line, Player player) =>
+        line.All(s => _squares[s - 1] == player);
 }
