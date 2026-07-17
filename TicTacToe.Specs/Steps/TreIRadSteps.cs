@@ -17,6 +17,7 @@ public class TreIRadSteps
     public void GivetEttTomtBrade()
     {
         _context.Board = Board.Empty();
+        _context.Game = new Game(Player.X);
     }
 
     [Given("ett bräde där ruta {int} är upptagen av {word}")]
@@ -26,10 +27,40 @@ public class TreIRadSteps
         AssertAccepted(_context.Board.TryPlace(ruta, Enum.Parse<Player>(spelare)));
     }
 
+    [Given("en slumpkälla seedad med värdet {int}")]
+    public void GivetEnSlumpkallaSeedadMedVardet(int seed)
+    {
+        _context.Game = new Game(new SeededStartingPlayerSelector(seed));
+    }
+
+    [When("ett parti startar")]
+    public void NarEttPartiStartar()
+    {
+        // Partiet sätts upp i Given-steget; startskedet kräver ingen åtgärd här.
+    }
+
     [When("{word} försöker lägga på ruta {int}")]
     public void NarSpelarenForsokerLaggaPaRuta(string spelare, int ruta)
     {
         _context.LastMove = _context.Board.TryPlace(ruta, Enum.Parse<Player>(spelare));
+    }
+
+    [When("X lägger på ruta {int}")]
+    public void NarXLaggerPaRuta(int ruta)
+    {
+        _context.LastMove = RequireGame().TryPlace(ruta, Player.X);
+    }
+
+    [Then("är startspelaren {word}")]
+    public void SaArStartspelaren(string spelare)
+    {
+        Assert.Equal(Enum.Parse<Player>(spelare), RequireGame().Turn);
+    }
+
+    [Then("är det O:s tur att lägga nästa drag")]
+    public void SaArDetOsTurAttLaggaNastaDrag()
+    {
+        Assert.Equal(Player.O, RequireGame().Turn);
     }
 
     [Then("avvisas draget med orsaken {string}")]
@@ -39,6 +70,9 @@ public class TreIRadSteps
         Assert.False(_context.LastMove.IsAccepted);
         Assert.Equal(orsak, _context.LastMove.RejectionReason);
     }
+
+    private Game RequireGame() =>
+        _context.Game ?? throw new InvalidOperationException("Partiet har inte startats");
 
     private static void AssertAccepted(MoveResult result) =>
         Assert.True(result.IsAccepted, $"Uppläggningsdraget avvisades: {result.RejectionReason}");
