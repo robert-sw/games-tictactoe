@@ -23,6 +23,8 @@ public sealed class Board
 
     public bool IsEmpty(int square) => _squares[square - 1] is null;
 
+    public Player? At(int square) => _squares[square - 1];
+
     public MoveResult TryPlace(int square, Player player)
     {
         if (square < 1 || square > SquareCount)
