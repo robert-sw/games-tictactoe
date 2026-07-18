@@ -9,7 +9,7 @@ public sealed class ConsoleHumanPlayer : IPlayer
         while (true)
         {
             Console.Write($"Spelare {symbol}, ditt drag (1-9): ");
-            int? square = MoveParser.Parse(Console.ReadLine());
+            int? square = MoveParser.Parse(ConsoleInput.ReadLine());
             if (square is not null)
             {
                 return square.Value;

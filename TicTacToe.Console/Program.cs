@@ -1,64 +1,74 @@
 using TicTacToe.ConsoleApp;
 using TicTacToe.Domain;
 
-// Läge och draw-regel väljs EN gång; "nytt spel" behåller läget och är tillståndslöst.
-var (playerX, playerO) = SelectMode();
-var drawRule = new ThreeMoveDrawRule();
-
-while (true)
+// Hela sessionen ligger i try-blocket: stängd stdin (EOF) kan inträffa vid vilken
+// inmatning som helst och ger en enda kontrollerad utgång i stället för evig loop.
+try
 {
-    var game = new Game(new RandomStartingPlayerSelector());
-    string? errorMessage = null;
+    // Läge och draw-regel väljs EN gång; "nytt spel" behåller läget och är tillståndslöst.
+    var (playerX, playerO) = SelectMode();
+    var drawRule = new ThreeMoveDrawRule();
 
     while (true)
     {
-        DrawBoard(game.Board);
-        Console.WriteLine($"Spelare {game.Turn} är på tur.");
+        var game = new Game(new RandomStartingPlayerSelector());
+        string? errorMessage = null;
 
-        if (errorMessage is not null)
-        {
-            Console.WriteLine(errorMessage);
-            errorMessage = null;
-        }
-
-        IPlayer current = game.Turn == Player.X ? playerX : playerO;
-        int square = current.ChooseMove(game.Board, game.Turn);
-
-        if (current is HeuristicBot)
-        {
-            Console.WriteLine($"Boten valde ruta {square}.");
-            Thread.Sleep(1500);
-        }
-
-        MoveResult result = game.TryPlace(square, game.Turn);
-
-        if (!result.IsAccepted)
-        {
-            errorMessage = result.RejectionReason;
-            continue;
-        }
-
-        GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
-
-        if (outcome.IsWin)
+        while (true)
         {
             DrawBoard(game.Board);
-            Console.WriteLine($"Spelare {outcome.Winner} vann!");
-            break;
+            Console.WriteLine($"Spelare {game.Turn} är på tur.");
+
+            if (errorMessage is not null)
+            {
+                Console.WriteLine(errorMessage);
+                errorMessage = null;
+            }
+
+            IPlayer current = game.Turn == Player.X ? playerX : playerO;
+            int square = current.ChooseMove(game.Board, game.Turn);
+
+            if (current is HeuristicBot)
+            {
+                Console.WriteLine($"Boten valde ruta {square}.");
+                Thread.Sleep(1500);
+            }
+
+            MoveResult result = game.TryPlace(square, game.Turn);
+
+            if (!result.IsAccepted)
+            {
+                errorMessage = result.RejectionReason;
+                continue;
+            }
+
+            GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
+
+            if (outcome.IsWin)
+            {
+                DrawBoard(game.Board);
+                Console.WriteLine($"Spelare {outcome.Winner} vann!");
+                break;
+            }
+
+            if (outcome.IsDraw)
+            {
+                DrawBoard(game.Board);
+                Console.WriteLine("Oavgjort!");
+                break;
+            }
         }
 
-        if (outcome.IsDraw)
+        if (ReadPostGameAction() == PostGameAction.Quit)
         {
-            DrawBoard(game.Board);
-            Console.WriteLine("Oavgjort!");
             break;
         }
     }
-
-    if (ReadPostGameAction() == PostGameAction.Quit)
-    {
-        break;
-    }
+}
+catch (InputClosedException)
+{
+    Console.WriteLine();
+    Console.WriteLine("Inmatningen stängdes - avslutar spelet.");
 }
 
 (IPlayer x, IPlayer o) SelectMode()
@@ -71,7 +81,7 @@ while (true)
     while (true)
     {
         Console.Write("Val: ");
-        switch (Console.ReadLine()?.Trim())
+        switch (ConsoleInput.ReadLine().Trim())
         {
             case "1":
                 return (new ConsoleHumanPlayer(), new ConsoleHumanPlayer());
@@ -91,7 +101,7 @@ PostGameAction ReadPostGameAction()
     while (true)
     {
         Console.Write("Nytt spel (n) eller avsluta (a)? ");
-        PostGameAction? action = PostGameParser.Parse(Console.ReadLine());
+        PostGameAction? action = PostGameParser.Parse(ConsoleInput.ReadLine());
         if (action is not null)
         {
             return action.Value;

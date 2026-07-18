@@ -27,9 +27,9 @@ Ange drag med en siffra 1-9 (rutorna numreras radvis uppifrån).
 dotnet test        # från repo-roten
 ```
 
-41 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
-vinst, 3-dragsregeln, oavgjort, sessionsflöde) + xUnit för bot, rendering, inmatning
-och post-game-parsning.
+43 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
+vinst, 3-dragsregeln, oavgjort, sessionsflöde) + xUnit för bot, rendering, inmatning,
+post-game-parsning och EOF-hantering.
 
 ## Kodstil
 
@@ -65,6 +65,7 @@ vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra 
 - **Result-objekt** (`MoveResult`, `GameResult`) med privat konstruktor + namngivna factories gör ogiltiga tillstånd omöjliga att konstruera.
 - **Utbytbara policies bakom interface** (`IStartingPlayerSelector`, `IDrawRule`, `IPlayer`) håller domänen okunnig om detaljer den inte behöver.
 - **Validering vid gränsen:** `MoveParser` släpper bara igenom 1-9, så domänen aldrig ser en ruta utanför brädet via inmatningen.
+- **Kontrollerad avslutning vid EOF:** stängd stdin (Ctrl-D, slut på pipe:ad input, `docker run` utan `-it`) avslutar spelet snyggt via `ConsoleInput.ReadLine` + `InputClosedException` i stället för att loopa på ogiltigt-inmatning.
 - **Bot** = enkel heuristik (vinn → blockera → center/hörn), inte minimax, tillräckligt för spelet och lätt att förklara.
 - **CI:** GitHub Actions formatkontrollerar, bygger och kör hela testsviten i Release på varje pull request mot `main`.
 
