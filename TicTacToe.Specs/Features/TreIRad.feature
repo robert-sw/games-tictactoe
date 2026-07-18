@@ -59,6 +59,17 @@ Scenario: O vinner med tre i rad
     Givet ett bräde där O har markeringar på rutorna 1, 2 och 3
     Så har O vunnit
 
+Scenario: Vinst på partiets sjätte och sista drag räknas som vinst, inte oavgjort
+    Givet ett tomt bräde
+    När X lägger på ruta 4
+    Och O lägger på ruta 1
+    Och X lägger på ruta 5
+    Och O lägger på ruta 2
+    Och X lägger på ruta 7
+    Och O lägger på ruta 3
+    Så har O vunnit
+    Och är partiet inte oavgjort
+
 # --- Oavgjort ---
 
 Scenario: 3-dragsregeln

@@ -89,7 +89,13 @@ public class TreIRadSteps
     public void SaHarSpelarenVunnit(string spelare)
     {
         var player = Enum.Parse<Player>(spelare);
-        Assert.True(_context.Board.HasWon(player));
+        Assert.True(CurrentBoard().HasWon(player));
+    }
+
+    [Then("är partiet inte oavgjort")]
+    public void SaArPartietInteOavgjort()
+    {
+        Assert.False(EvaluateResult().IsDraw);
     }
 
     [Then("är partiet oavgjort")]
@@ -155,8 +161,11 @@ public class TreIRadSteps
     private Game RequireGame() =>
         _context.Game ?? throw new InvalidOperationException("Partiet har inte startats");
 
+    private Board CurrentBoard() =>
+        _context.Game?.Board ?? _context.Board;
+
     private GameResult EvaluateResult() =>
-        GameResult.Evaluate(_context.Game?.Board ?? _context.Board, new ThreeMoveDrawRule());
+        GameResult.Evaluate(CurrentBoard(), new ThreeMoveDrawRule());
 
     private static void AssertAccepted(MoveResult result) =>
         Assert.True(result.IsAccepted, $"Uppläggningsdraget avvisades: {result.RejectionReason}");
