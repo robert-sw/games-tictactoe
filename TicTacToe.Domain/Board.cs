@@ -19,6 +19,8 @@ public sealed class Board
     private readonly Player?[] _squares = new Player?[SquareCount];
     public int MovesPlayed => _squares.Count(s => s is not null);
 
+    public int CountOf(Player player) => _squares.Count(s => s == player);
+
     public static Board Empty() => new();
 
     public bool IsEmpty(int square) => _squares[IndexOf(square)] is null;
