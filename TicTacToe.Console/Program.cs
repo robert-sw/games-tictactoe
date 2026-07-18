@@ -1,5 +1,14 @@
+using System.Text;
 using TicTacToe.ConsoleApp;
 using TicTacToe.Domain;
+
+try
+{
+    Console.OutputEncoding = Encoding.UTF8;
+}
+catch (IOException)
+{
+}
 
 // Hela sessionen ligger i try-blocket: stängd stdin (EOF) kan inträffa vid vilken
 // inmatning som helst och ger en enda kontrollerad utgång i stället för evig loop.
