@@ -76,6 +76,24 @@ Scenario: Ett genomspelat parti utan tre i rad blir oavgjort
     Och O lägger på ruta 6
     Så är partiet oavgjort
 
+# --- Avslutat parti ---
+
+Scenario: Inga drag accepteras efter en vinst
+    Givet att ett parti precis är slut
+    När O lägger på ruta 9
+    Så avvisas draget med orsaken "Partiet är redan avslutat"
+
+Scenario: Inga drag accepteras efter ett oavgjort parti
+    Givet ett tomt bräde
+    När X lägger på ruta 1
+    Och O lägger på ruta 2
+    Och X lägger på ruta 3
+    Och O lägger på ruta 4
+    Och X lägger på ruta 5
+    Och O lägger på ruta 6
+    Och X lägger på ruta 7
+    Så avvisas draget med orsaken "Partiet är redan avslutat"
+
 # --- Sessionsflöde ---
 
 Scenario: Nytt spel

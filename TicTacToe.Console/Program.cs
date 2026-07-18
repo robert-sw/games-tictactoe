@@ -11,7 +11,7 @@ try
 
     while (true)
     {
-        var game = new Game(new RandomStartingPlayerSelector());
+        var game = new Game(new RandomStartingPlayerSelector(), drawRule);
         string? errorMessage = null;
 
         while (true)
@@ -42,7 +42,7 @@ try
                 continue;
             }
 
-            GameResult outcome = GameResult.Evaluate(game.Board, drawRule);
+            GameResult outcome = game.Result;
 
             if (outcome.IsWin)
             {

@@ -27,9 +27,9 @@ Ange drag med en siffra 1-9 (rutorna numreras radvis uppifrån).
 dotnet test        # från repo-roten
 ```
 
-43 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
-vinst, 3-dragsregeln, oavgjort, sessionsflöde) + xUnit för bot, rendering, inmatning,
-post-game-parsning och EOF-hantering.
+45 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
+vinst, 3-dragsregeln, oavgjort, avslutat parti, sessionsflöde) + xUnit för bot,
+rendering, inmatning, post-game-parsning och EOF-hantering.
 
 ## Kodstil
 
@@ -62,7 +62,7 @@ vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra 
 ## Designval
 
 - **Spec-först (BDD):** spelreglerna skrevs som röd Gherkin innan implementationen, synligt i git-historiken.
-- **Result-objekt** (`MoveResult`, `GameResult`) med privat konstruktor + namngivna factories gör ogiltiga tillstånd omöjliga att konstruera.
+- **Result-objekt** (`MoveResult`, `GameResult`) med privat konstruktor + namngivna factories gör ogiltiga tillstånd omöjliga att konstruera; `Game` vaktar dessutom partiets slut - drag efter vinst eller oavgjort avvisas i domänen, inte av UI-loopen.
 - **Utbytbara policies bakom interface** (`IStartingPlayerSelector`, `IDrawRule`, `IPlayer`) håller domänen okunnig om detaljer den inte behöver.
 - **Validering vid gränsen:** `MoveParser` släpper bara igenom 1-9, så domänen aldrig ser en ruta utanför brädet via inmatningen.
 - **Kontrollerad avslutning vid EOF:** stängd stdin (Ctrl-D, slut på pipe:ad input, `docker run` utan `-it`) avslutar spelet snyggt via `ConsoleInput.ReadLine` + `InputClosedException` i stället för att loopa på ogiltigt-inmatning.

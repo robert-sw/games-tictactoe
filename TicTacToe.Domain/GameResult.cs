@@ -5,6 +5,7 @@ public sealed class GameResult
     public bool IsWin { get; }
     public bool IsDraw { get; }
     public Player? Winner { get; }
+    public bool IsFinished => IsWin || IsDraw;
 
     private GameResult(bool isWin, bool isDraw, Player? winner)
     {

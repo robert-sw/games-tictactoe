@@ -17,7 +17,7 @@ public class TreIRadSteps
     public void GivetEttTomtBrade()
     {
         _context.Board = Board.Empty();
-        _context.Game = new Game(Player.X);
+        _context.Game = new Game(Player.X, new ThreeMoveDrawRule());
     }
 
     [Given("ett bräde där ruta {int} är upptagen av {word}")]
@@ -30,7 +30,7 @@ public class TreIRadSteps
     [Given("en slumpkälla seedad med värdet {int}")]
     public void GivetEnSlumpkallaSeedadMedVardet(int seed)
     {
-        _context.Game = new Game(new SeededStartingPlayerSelector(seed));
+        _context.Game = new Game(new SeededStartingPlayerSelector(seed), new ThreeMoveDrawRule());
     }
 
     [Given("ett bräde där {word} har markeringar på rutorna {int}, {int} och {int}")]
@@ -116,7 +116,7 @@ public class TreIRadSteps
     public void GivetAttEttPartiPrecisArSlut()
     {
         // Spela ett riktigt parti till vinst: X får tre i rad på 1-2-3.
-        _context.Game = new Game(Player.X);
+        _context.Game = new Game(Player.X, new ThreeMoveDrawRule());
         AssertAccepted(_context.Game.TryPlace(1, Player.X));
         AssertAccepted(_context.Game.TryPlace(4, Player.O));
         AssertAccepted(_context.Game.TryPlace(2, Player.X));
@@ -124,14 +124,13 @@ public class TreIRadSteps
         AssertAccepted(_context.Game.TryPlace(3, Player.X));
 
         // Preconditionen ska hålla: partiet är verkligen slut innan scenariot fortsätter.
-        var result = GameResult.Evaluate(_context.Game.Board, new ThreeMoveDrawRule());
-        Assert.True(result.IsWin, "Setupen ska lämna ett avslutat parti");
+        Assert.True(_context.Game.Result.IsWin, "Setupen ska lämna ett avslutat parti");
     }
 
     [When("spelaren väljer att starta nytt spel")]
     public void NarSpelarenValjerAttStartaNyttSpel()
     {
-        _context.Game = new Game(new SeededStartingPlayerSelector(1));
+        _context.Game = new Game(new SeededStartingPlayerSelector(1), new ThreeMoveDrawRule());
     }
 
     [Then("är brädet tomt och en ny startspelare slumpas")]
