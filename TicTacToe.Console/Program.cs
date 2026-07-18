@@ -5,13 +5,13 @@ using TicTacToe.Domain;
 // inmatning som helst och ger en enda kontrollerad utgång i stället för evig loop.
 try
 {
-    // Läge och draw-regel väljs EN gång; "nytt spel" behåller läget och är tillståndslöst.
+    // Läge väljs EN gång; sessionen äger reglerna och nytt spel/avsluta-flödet.
     var (playerX, playerO) = SelectMode();
-    var drawRule = new ThreeMoveDrawRule();
+    var session = new GameSession(new RandomStartingPlayerSelector(), new ThreeMoveDrawRule());
 
-    while (true)
+    while (!session.IsOver)
     {
-        var game = new Game(new RandomStartingPlayerSelector(), drawRule);
+        var game = session.CurrentGame;
         string? errorMessage = null;
 
         while (true)
@@ -59,10 +59,7 @@ try
             }
         }
 
-        if (ReadPostGameAction() == PostGameAction.Quit)
-        {
-            break;
-        }
+        session.Apply(ReadPostGameAction());
     }
 }
 catch (InputClosedException)

@@ -121,8 +121,9 @@ public class TreIRadSteps
     [Given("att ett parti precis är slut")]
     public void GivetAttEttPartiPrecisArSlut()
     {
-        // Spela ett riktigt parti till vinst: X får tre i rad på 1-2-3.
-        _context.Game = new Game(Player.X, new ThreeMoveDrawRule());
+        // Spela ett riktigt parti till vinst i en session: X (seed 1) får tre i rad på 1-2-3.
+        _context.Session = new GameSession(new SeededStartingPlayerSelector(1), new ThreeMoveDrawRule());
+        _context.Game = _context.Session.CurrentGame;
         AssertAccepted(_context.Game.TryPlace(1, Player.X));
         AssertAccepted(_context.Game.TryPlace(4, Player.O));
         AssertAccepted(_context.Game.TryPlace(2, Player.X));
@@ -136,7 +137,8 @@ public class TreIRadSteps
     [When("spelaren väljer att starta nytt spel")]
     public void NarSpelarenValjerAttStartaNyttSpel()
     {
-        _context.Game = new Game(new SeededStartingPlayerSelector(1), new ThreeMoveDrawRule());
+        RequireSession().Apply(PostGameAction.NewGame);
+        _context.Game = RequireSession().CurrentGame;
     }
 
     [Then("är brädet tomt och en ny startspelare slumpas")]
@@ -149,17 +151,20 @@ public class TreIRadSteps
     [When("spelaren väljer att avsluta")]
     public void NarSpelarenValjerAttAvsluta()
     {
-        _context.Action = PostGameAction.Quit;
+        RequireSession().Apply(PostGameAction.Quit);
     }
 
     [Then("avslutas programmet")]
     public void SaAvslutasProgrammet()
     {
-        Assert.Equal(PostGameAction.Quit, _context.Action);
+        Assert.True(RequireSession().IsOver);
     }
 
     private Game RequireGame() =>
         _context.Game ?? throw new InvalidOperationException("Partiet har inte startats");
+
+    private GameSession RequireSession() =>
+        _context.Session ?? throw new InvalidOperationException("Sessionen har inte startats");
 
     private Board CurrentBoard() =>
         _context.Game?.Board ?? _context.Board;

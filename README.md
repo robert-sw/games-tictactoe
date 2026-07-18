@@ -64,6 +64,7 @@ vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra 
 - **Spec-först (BDD):** spelreglerna skrevs som röd Gherkin innan implementationen, synligt i git-historiken.
 - **Result-objekt** (`MoveResult`, `GameResult`) med privat konstruktor + namngivna factories gör ogiltiga tillstånd omöjliga att konstruera; `Game` vaktar dessutom partiets slut - drag efter vinst eller oavgjort avvisas i domänen, inte av UI-loopen.
 - **Utbytbara policies bakom interface** (`IStartingPlayerSelector`, `IDrawRule`, `IPlayer`) håller domänen okunnig om detaljer den inte behöver.
+- **Sessionsflödet i domänen:** `GameSession` äger nytt parti/avsluta, så även flödet är spec-testbart - konsolloopen är ren IO.
 - **Validering vid gränsen:** `MoveParser` släpper bara igenom 1-9, så domänen aldrig ser en ruta utanför brädet via inmatningen.
 - **Kontrollerad avslutning vid EOF:** stängd stdin (Ctrl-D, slut på pipe:ad input, `docker run` utan `-it`) avslutar spelet snyggt via `ConsoleInput.ReadLine` + `InputClosedException` i stället för att loopa på ogiltigt-inmatning.
 - **Bot** = enkel heuristik (vinn → blockera → center/hörn), inte minimax, tillräckligt för spelet och lätt att förklara.
