@@ -16,7 +16,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Återställ beroenden
-        run: dotnet restore
+        run: dotnet restore --locked-mode
 
       - name: Kontrollera formatering
         run: dotnet format --verify-no-changes

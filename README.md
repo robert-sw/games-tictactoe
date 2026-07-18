@@ -69,7 +69,7 @@ vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra 
 - **Validering vid gränsen:** `MoveParser` släpper bara igenom 1-9, så domänen aldrig ser en ruta utanför brädet via inmatningen.
 - **Kontrollerad avslutning vid EOF:** stängd stdin (Ctrl-D, slut på pipe:ad input, `docker run` utan `-it`) avslutar spelet snyggt via `ConsoleInput.ReadLine` + `InputClosedException` i stället för att loopa på ogiltigt-inmatning.
 - **Bot** = enkel heuristik (vinn → blockera → center/hörn), inte minimax, tillräckligt för spelet och lätt att förklara.
-- **CI:** GitHub Actions formatkontrollerar, bygger och kör hela testsviten i Release på varje pull request mot `main`.
+- **CI:** GitHub Actions formatkontrollerar, bygger och kör hela testsviten i Release på varje pull request mot `main`, med beroendegrafen fryst via `packages.lock.json` och `dotnet restore --locked-mode`.
 
 ## Tidslogg
 
