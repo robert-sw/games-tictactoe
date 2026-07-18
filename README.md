@@ -73,12 +73,13 @@ vunnit. Regeln är inkapslad bakom `IDrawRule` så den kan bytas utan att röra 
 
 ## Tidslogg
 
-| Datum | Pass | Tid                     | Vad |
-|-------|------|-------------------------|-----|
+| Datum      | Pass | Tid                     | Vad |
+|------------|------|-------------------------|-----|
 | 2026-07-17 | Domän + bot | ca 1h40 (20:33-22:13)   | Setup, röda specs, hela regelverket, vinstdetektion, 3-dragsregel, oavgjort, botheuristik |
-| 2026-07-18 | Konsol + leverans | ca 50 min (23:51-00:50) | Rendering, inmatning, spelloop, lägesval, sessionsflöde, rita-om-på-plats, CI, Docker |
+| 2026-07-17 | Konsol + leverans | ca 50 min (23:51-00:50) | Rendering, inmatning, spelloop, lägesval, sessionsflöde, rita-om-på-plats, CI, Docker |
+| 2026-07-18 | Granskning + härdning | ca 1h (20:30-21:30) | Kodgranskning med fixar: EOF-hantering, spelet-är-slut-vakt, spec-luckor, UTF-8, indexvakt, 3-dragsregeln per spelare, låst beroendegraf, Docker icke-root, CI-härdning |
 
-Totalt ca 3 timmar aktiv tid.
+Totalt ca 4 timmar aktiv tid.
 
 ## AI-användning
 
