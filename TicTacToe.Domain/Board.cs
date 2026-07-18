@@ -21,9 +21,19 @@ public sealed class Board
 
     public static Board Empty() => new();
 
-    public bool IsEmpty(int square) => _squares[square - 1] is null;
+    public bool IsEmpty(int square) => _squares[IndexOf(square)] is null;
 
-    public Player? At(int square) => _squares[square - 1];
+    public Player? At(int square) => _squares[IndexOf(square)];
+
+    private static int IndexOf(int square)
+    {
+        if (square < 1 || square > SquareCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(square), square, "Rutan måste vara 1-9");
+        }
+
+        return square - 1;
+    }
 
     public MoveResult TryPlace(int square, Player player)
     {

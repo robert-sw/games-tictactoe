@@ -27,9 +27,9 @@ Ange drag med en siffra 1-9 (rutorna numreras radvis uppifrån).
 dotnet test        # från repo-roten
 ```
 
-46 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
+53 testfall: Reqnroll-scenarier för spelreglerna (start, turordning, ogiltiga drag,
 vinst, 3-dragsregeln, oavgjort, avslutat parti, sessionsflöde) + xUnit för bot,
-rendering, inmatning, post-game-parsning och EOF-hantering.
+rendering, inmatning, post-game-parsning, EOF-hantering och brädets indexvakt.
 
 ## Kodstil
 
