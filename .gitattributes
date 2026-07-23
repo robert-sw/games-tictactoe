@@ -1,0 +1,22 @@
+# Normalize all text files to LF in the working tree, on every OS.
+# Mirrors .editorconfig (end_of_line = lf) so `dotnet format --verify-no-changes`
+# is deterministic everywhere, not only on the Linux CI runner.
+* text=auto eol=lf
+
+# Explicit source types (documents intent; redundant with the rule above).
+*.cs       text eol=lf
+*.csproj   text eol=lf
+*.slnx     text eol=lf
+*.json     text eol=lf
+*.yml      text eol=lf
+*.toml     text eol=lf
+*.md       text eol=lf
+*.feature  text eol=lf
+*.sh       text eol=lf
+
+# Binary files: never touch line endings (guards any future assets).
+*.png binary
+*.jpg binary
+*.ico binary
+*.dll binary
+*.snk binary
